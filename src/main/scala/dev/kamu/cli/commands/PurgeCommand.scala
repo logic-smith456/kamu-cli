@@ -8,7 +8,7 @@
 
 package dev.kamu.cli.commands
 
-import dev.kamu.cli.{DoesNotExistsException, MetadataRepository}
+import dev.kamu.cli.{DoesNotExistException, MetadataRepository}
 import dev.kamu.core.manifests.DatasetID
 import org.apache.log4j.LogManager
 
@@ -33,7 +33,7 @@ class PurgeCommand(
           metadataRepository.purgeDataset(id)
           1
         } catch {
-          case e: DoesNotExistsException =>
+          case e: DoesNotExistException =>
             logger.error(e.getMessage)
             0
         }

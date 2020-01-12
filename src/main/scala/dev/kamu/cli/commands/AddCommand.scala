@@ -68,6 +68,6 @@ class AddCommand(
       .map(addDataset)
       .count(added => added)
 
-    logger.info(s"Added $numAdded datasets")
+    logger.info(s"Added $numAdded dataset(s)")
   }
 }
