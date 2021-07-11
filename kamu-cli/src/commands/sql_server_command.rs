@@ -43,7 +43,7 @@ impl SqlServerCommand {
 
 impl Command for SqlServerCommand {
     fn run(&mut self) -> Result<(), Error> {
-        let sql_shell = SqlShellImpl::new(self.container_runtime.as_ref().clone());
+        let sql_shell = SqlShellImpl::new(self.container_runtime.clone());
 
         let spinner = if self.output_config.verbosity_level == 0 {
             let mut pull_progress = PullImageProgress { progress_bar: None };
@@ -69,7 +69,7 @@ impl Command for SqlServerCommand {
         )?;
 
         // TODO: Move into a container whapper type
-        let _drop_spark = DropContainer::new(self.container_runtime.as_ref().clone(), "kamu-spark");
+        let _drop_spark = DropContainer::new(self.container_runtime.clone(), "kamu-spark");
 
         if let Some(s) = spinner {
             s.finish_and_clear();
