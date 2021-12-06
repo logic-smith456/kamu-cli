@@ -15,9 +15,6 @@ pub use grammar::*;
 mod dataset_id;
 pub use dataset_id::*;
 
-mod time_interval;
-pub use time_interval::*;
-
 mod sha;
 pub use sha::*;
 
