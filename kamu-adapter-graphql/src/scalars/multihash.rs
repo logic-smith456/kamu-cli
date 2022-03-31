@@ -12,8 +12,8 @@ use std::ops::Deref;
 use async_graphql::*;
 use opendatafabric as odf;
 
-#[derive(Debug, Clone)]
-pub(crate) struct Multihash(odf::Multihash);
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Multihash(odf::Multihash);
 
 impl From<odf::Multihash> for Multihash {
     fn from(value: odf::Multihash) -> Self {
