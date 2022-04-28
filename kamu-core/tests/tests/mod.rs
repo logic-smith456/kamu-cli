@@ -9,6 +9,7 @@
 
 mod engine;
 mod ingest;
+mod repos;
 mod test_dataset_registry_impl;
 mod test_metadata_chain_impl;
 mod test_pull_service_impl;
