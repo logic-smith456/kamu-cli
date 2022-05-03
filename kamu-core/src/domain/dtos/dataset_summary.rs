@@ -9,18 +9,19 @@
 
 use chrono::{DateTime, Utc};
 use opendatafabric::serde::yaml::*;
-use opendatafabric::{DatasetID, DatasetKind, DatasetName, Multihash, TransformInput};
+use opendatafabric::{DatasetID, DatasetKind, Multihash, TransformInput};
 use serde::{Deserialize, Serialize};
 use serde_with::serde_as;
 use serde_with::skip_serializing_none;
 
+// TODO: Summary should carry pointers to all refs
+// and specify values that change between refs per each "branch"
 #[serde_as]
 #[skip_serializing_none]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct DatasetSummary {
     pub id: DatasetID,
-    pub name: DatasetName,
     #[serde_as(as = "DatasetKindDef")]
     pub kind: DatasetKind,
     pub last_block_hash: Multihash,
@@ -30,4 +31,5 @@ pub struct DatasetSummary {
     pub last_pulled: Option<DateTime<Utc>>,
     pub num_records: u64,
     pub data_size: u64,
+    pub checkpoints_size: u64,
 }

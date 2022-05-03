@@ -16,10 +16,10 @@ use std::assert_matches::assert_matches;
 #[tokio::test]
 async fn test_insert_bytes() {
     let tmp_repo_dir = tempfile::tempdir().unwrap();
+    let repo = ObjectRepositoryLocalFS::<sha3::Sha3_256, 0x16>::new(tmp_repo_dir.path());
+
     let hash_foo = Multihash::from_digest_sha3_256(b"foo");
     let hash_bar = Multihash::from_digest_sha3_256(b"bar");
-
-    let repo = ObjectRepositoryLocalFS::<sha3::Sha3_256, 0x16>::new(tmp_repo_dir.path());
 
     assert!(!repo.contains(&hash_foo).await.unwrap());
     assert_matches!(repo.get_bytes(&hash_foo).await, Err(GetError::NotFound(_)),);
@@ -52,18 +52,18 @@ async fn test_insert_bytes() {
 #[tokio::test]
 async fn test_insert_stream() {
     let tmp_repo_dir = tempfile::tempdir().unwrap();
-    let hash_foobar = Multihash::from_digest_sha3_256(b"foobar");
-
     let repo = ObjectRepositoryLocalFS::<sha3::Sha3_256, 0x16>::new(tmp_repo_dir.path());
+
+    let hash_foobar = Multihash::from_digest_sha3_256(b"foobar");
 
     assert_matches!(
         repo.get_stream(&hash_foobar).await.err().unwrap(),
         GetError::NotFound(_),
     );
 
-    let mut cursor = std::io::Cursor::new(b"foobar");
+    let cursor = std::io::Cursor::new(b"foobar");
     assert_eq!(
-        repo.insert_stream(&mut cursor, InsertOpts::default())
+        repo.insert_stream(Box::new(cursor), InsertOpts::default())
             .await
             .unwrap(),
         InsertResult {
@@ -83,9 +83,10 @@ async fn test_insert_stream() {
 #[tokio::test]
 async fn test_delete() {
     let tmp_repo_dir = tempfile::tempdir().unwrap();
+    let repo = ObjectRepositoryLocalFS::<sha3::Sha3_256, 0x16>::new(tmp_repo_dir.path());
+
     let hash_foo = Multihash::from_digest_sha3_256(b"foo");
 
-    let repo = ObjectRepositoryLocalFS::<sha3::Sha3_256, 0x16>::new(tmp_repo_dir.path());
     assert_eq!(
         repo.insert_bytes(b"foo", InsertOpts::default())
             .await
@@ -121,10 +122,10 @@ async fn test_delete() {
 #[tokio::test]
 async fn test_insert_precomputed() {
     let tmp_repo_dir = tempfile::tempdir().unwrap();
+    let repo = ObjectRepositoryLocalFS::<sha3::Sha3_256, 0x16>::new(tmp_repo_dir.path());
+
     let hash_foo = Multihash::from_digest_sha3_256(b"foo");
     let hash_bar = Multihash::from_digest_sha3_256(b"bar");
-
-    let repo = ObjectRepositoryLocalFS::<sha3::Sha3_256, 0x16>::new(tmp_repo_dir.path());
 
     assert_eq!(
         repo.insert_bytes(
@@ -148,10 +149,10 @@ async fn test_insert_precomputed() {
 #[tokio::test]
 async fn test_insert_expect() {
     let tmp_repo_dir = tempfile::tempdir().unwrap();
+    let repo = ObjectRepositoryLocalFS::<sha3::Sha3_256, 0x16>::new(tmp_repo_dir.path());
+
     let hash_foo = Multihash::from_digest_sha3_256(b"foo");
     let hash_bar = Multihash::from_digest_sha3_256(b"bar");
-
-    let repo = ObjectRepositoryLocalFS::<sha3::Sha3_256, 0x16>::new(tmp_repo_dir.path());
 
     assert_eq!(
         repo.insert_bytes(

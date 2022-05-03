@@ -7,7 +7,7 @@
 // the Business Source License, use of this software will be governed
 // by the Apache License, Version 2.0.
 
-use crate::domain::BlockRef;
+use crate::domain::{BlockRef, InternalError};
 use opendatafabric::Multihash;
 
 use async_trait::async_trait;
@@ -31,13 +31,11 @@ pub trait ReferenceRepository {
 // Errors
 /////////////////////////////////////////////////////////////////////////////////////////
 
-pub type InternalError = Box<dyn std::error::Error + Send + Sync + 'static>;
-
-/////////////////////////////////////////////////////////////////////////////////////////
-
 #[derive(Error, Debug)]
-#[error("reference does not exist: {0:?}")]
-pub struct RefNotFoundError(pub BlockRef);
+#[error("reference does not exist: {block_ref:?}")]
+pub struct RefNotFoundError {
+    pub block_ref: BlockRef,
+}
 
 /////////////////////////////////////////////////////////////////////////////////////////
 
@@ -45,6 +43,6 @@ pub struct RefNotFoundError(pub BlockRef);
 pub enum GetRefError {
     #[error(transparent)]
     NotFound(RefNotFoundError),
-    #[error("internal error")]
-    Internal(InternalError),
+    #[error(transparent)]
+    Internal(#[from] InternalError),
 }
