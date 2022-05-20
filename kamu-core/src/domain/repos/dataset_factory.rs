@@ -20,7 +20,7 @@ use url::Url;
 pub trait DatasetFactory: Send + Sync {
     fn get_dataset(
         &self,
-        url: Url,
+        url: &Url,
         create_if_not_exists: bool,
     ) -> Result<Arc<dyn Dataset>, BuildDatasetError>;
 }
@@ -45,16 +45,21 @@ pub enum BuildDatasetError {
 
 #[derive(Error, Debug)]
 pub struct UnsupportedProtocolError {
+    pub message: Option<String>,
     pub url: Url,
 }
 
 impl std::fmt::Display for UnsupportedProtocolError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(
-            f,
-            "usupported protocol {} when accessing dataset at {}",
-            self.url.scheme(),
-            self.url
-        )
+        if let Some(msg) = &self.message {
+            write!(f, "{}", msg)
+        } else {
+            write!(
+                f,
+                "Usupported protocol {} when accessing dataset at {}",
+                self.url.scheme(),
+                self.url
+            )
+        }
     }
 }
