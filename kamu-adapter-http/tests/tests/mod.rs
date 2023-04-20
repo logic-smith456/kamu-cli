@@ -8,5 +8,5 @@
 // by the Apache License, Version 2.0.
 
 mod test_routing;
-mod test_smart_pull;
-mod test_smart_push;
+mod tests_pull;
+mod tests_push;
