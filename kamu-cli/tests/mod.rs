@@ -8,6 +8,7 @@
 // by the Apache License, Version 2.0.
 
 #![feature(exit_status_error)]
+#![feature(assert_matches)]
 
 mod tests;
 mod utils;
