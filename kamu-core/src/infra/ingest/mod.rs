@@ -7,9 +7,6 @@
 // the Business Source License, use of this software will be governed
 // by the Apache License, Version 2.0.
 
-mod checkpointing_executor;
-pub use checkpointing_executor::*;
-
 mod ingest_task;
 pub use ingest_task::*;
 
@@ -21,3 +18,6 @@ pub use prep_service::*;
 
 mod read_service;
 pub use read_service::*;
+
+mod polling_source_state;
+pub use polling_source_state::*;
