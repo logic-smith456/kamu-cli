@@ -21,13 +21,13 @@ pub struct AccountID(String);
 
 impl From<&str> for AccountID {
     fn from(value: &str) -> Self {
-        AccountID(value.to_owned())
+        Self(value.to_owned())
     }
 }
 
 impl From<String> for AccountID {
     fn from(value: String) -> Self {
-        AccountID(value)
+        Self(value)
     }
 }
 
@@ -47,7 +47,7 @@ impl Deref for AccountID {
 impl ScalarType for AccountID {
     fn parse(value: Value) -> InputValueResult<Self> {
         if let Value::String(value) = &value {
-            Ok(AccountID::from(value.as_str()))
+            Ok(Self::from(value.as_str()))
         } else {
             Err(InputValueError::expected_type(value))
         }
@@ -67,7 +67,7 @@ pub struct AccountName(odf::AccountName);
 
 impl From<odf::AccountName> for AccountName {
     fn from(value: odf::AccountName) -> Self {
-        AccountName(value)
+        Self(value)
     }
 }
 

@@ -8,22 +8,19 @@
 // by the Apache License, Version 2.0.
 
 mod account;
-pub use account::*;
-
-mod multihash;
-pub use multihash::*;
-
-mod pagination;
-pub use pagination::*;
-
 mod dataset;
-pub use dataset::*;
-
 mod metadata;
-pub use metadata::*;
-
+mod multihash;
 mod odf_generated;
-pub use odf_generated::*;
-
 mod os_path;
+mod pagination;
+mod task;
+
+pub use account::*;
+pub use dataset::*;
+pub use metadata::*;
+pub use multihash::*;
+pub use odf_generated::*;
 pub use os_path::*;
+pub use pagination::*;
+pub use task::*;
