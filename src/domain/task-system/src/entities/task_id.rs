@@ -26,3 +26,9 @@ impl std::fmt::Display for TaskID {
         write!(f, "{}", self.0)
     }
 }
+
+impl Into<u64> for TaskID {
+    fn into(self) -> u64 {
+        self.0
+    }
+}
