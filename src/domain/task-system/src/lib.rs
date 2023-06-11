@@ -15,10 +15,12 @@ pub use internal_error::*;
 
 pub mod aggregates;
 pub mod entities;
+mod es_common;
 pub mod repos;
 pub mod services;
 
 pub use aggregates::*;
 pub use entities::*;
+pub use es_common::*;
 pub use repos::*;
 pub use services::*;
