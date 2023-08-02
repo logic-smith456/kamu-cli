@@ -10,3 +10,4 @@
 mod test_merge_strategy_append;
 mod test_merge_strategy_ledger;
 mod test_merge_strategy_snapshot;
+mod test_reader_csv;
