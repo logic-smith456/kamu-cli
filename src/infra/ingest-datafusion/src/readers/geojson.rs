@@ -64,35 +64,49 @@ impl Reader for ReaderGeoJson {
 
         // TODO: PERF: This is a temporary, highly inefficient implementation that
         // re-encodes GeoJson into NdJson which DataFusion can read natively
-        let json: JsonValue =
+        let mut feature_col: serde_json::Map<String, JsonValue> =
             serde_json::from_reader(std::fs::File::open(path).int_err()?).int_err()?;
 
-        let features = match json["type"].as_str() {
-            Some("FeatureCollection") => json["features"]
-                .as_array()
-                .ok_or_else(|| "features key not found".int_err()),
-            Some(typ) => {
-                Err(format!("Expected FeatureCollection type but got {} instead", typ).int_err())
-            }
-            _ => Err("Object doesn't look like a FeatureCollection".int_err()),
-        }?;
-
-        let mut file = std::fs::File::create_new(&self.temp_path).int_err()?;
-
-        for feature in features {
-            let mut record = feature["properties"]
-                .as_object()
-                .ok_or_else(|| "Invalid geojson".int_err())?
-                .clone();
-
-            let geom_str = serde_json::to_string(&feature["geometry"]).int_err()?;
-            record.insert("geometry".to_string(), JsonValue::String(geom_str));
-
-            serde_json::to_writer(&mut file, &record).int_err()?;
-            writeln!(&mut file).int_err()?;
+        if feature_col["type"].as_str() != Some("FeatureCollection") {
+            return Err(format!(
+                "Expected FeatureCollection type but got {} instead",
+                feature_col["type"]
+            )
+            .int_err()
+            .into());
         }
 
-        file.flush().int_err()?;
+        let features = match feature_col.remove("features") {
+            Some(JsonValue::Array(v)) => Ok(v),
+            _ => Err("Invalid geojson".int_err()),
+        }?;
+
+        let mut out_file = std::fs::File::create_new(&self.temp_path).int_err()?;
+
+        for feature in features {
+            let JsonValue::Object(mut feature) = feature else {
+                return Err("Invalid geojson".int_err().into());
+            };
+
+            let mut record = match feature.remove("properties") {
+                Some(JsonValue::Object(v)) => Ok(v),
+                _ => Err("Invalid geojson".int_err()),
+            }?;
+
+            let geometry = match feature.remove("geometry") {
+                Some(JsonValue::Object(v)) => Ok(v),
+                _ => Err("Invalid geojson".int_err()),
+            }?;
+
+            let geom_str = serde_json::to_string(&geometry).int_err()?;
+            record.insert("geometry".to_string(), JsonValue::String(geom_str));
+
+            serde_json::to_writer(&mut out_file, &record).int_err()?;
+            writeln!(&mut out_file).int_err()?;
+        }
+
+        out_file.flush().int_err()?;
+        drop(out_file);
 
         let options = NdJsonReadOptions {
             file_extension: self
