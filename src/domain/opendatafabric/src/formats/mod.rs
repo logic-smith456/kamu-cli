@@ -7,14 +7,7 @@
 // the Business Source License, use of this software will be governed
 // by the Apache License, Version 2.0.
 
-mod cid;
-pub use cid::*;
+mod did_odf;
 
-mod multicodec;
-pub use multicodec::*;
-
-mod multihash;
-pub use multihash::*;
-
-mod error;
-pub use error::*;
+pub use did_odf::*;
+pub use multiformats::*;
