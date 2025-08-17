@@ -11,6 +11,7 @@ pub use super::dtos::{DataField, DataSchema, DataType, ExtraAttributes, TimeUnit
 
 mod arrow_conversions;
 mod arrow_encoding;
+pub mod ext;
 mod schema_cmp;
 mod schema_impl;
 
